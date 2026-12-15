@@ -17,9 +17,9 @@ static float obtener_rs_actual(variables_t config) {
     adc_oneshot_read(adc1_handle, (adc_channel_t)config.SENSOR, &adc_raw);
 
     float v_out = ((float)adc_raw / 4095.0) * 3.3;
-    float v_sensor = v_out * ((4.7 + 10.0) / 10.0); // Compensación por divisor externo
+    float v_sensor = v_out * ((4.7 + 10.0) / 10.0); //Compensación por divisor externo.
 
-    // Filtro contra divisiones por cero o desbordamientos indeterminados
+    //Filtro contra divisiones por cero o desbordamientos indeterminados.
     if (v_sensor < 0.1) v_sensor = 0.1;
     if (v_sensor >= 5.0) v_sensor = 4.99;
 
@@ -79,8 +79,8 @@ estados_t f_calentar(variables_t config){
     
   if (t_inicio_estado == 0) {
       t_inicio_estado = esp_timer_get_time();
-      gpio_set_level((gpio_num_t)config.RELE, 1); //Prende el RELE encendiendo el MQ135
-      //Inicia el precalentamiento
+      gpio_set_level((gpio_num_t)config.RELE, 1); //Prende el RELE encendiendo el MQ135.
+      //Inicia el precalentamiento.
   }
 
   int tiempo_transcurrido = (int)((esp_timer_get_time() - t_inicio_estado) / 1000000);
@@ -94,7 +94,7 @@ estados_t f_calentar(variables_t config){
   } 
   else {
     //Fin de calibración.
-    t_inicio_estado = 0; //Se reinicia para la próxima entrada futura al estado
+    t_inicio_estado = 0; //Se reinicia para la próxima entrada futura al estado.
     return SENSING;
   }
 }//Precalienta el sensor mientras t<t_cal y devuelve el siguiente estado SENSING.
@@ -103,7 +103,7 @@ estados_t f_sensado(variables_t config){
   static int64_t ultimo_muestreo = 0;
   int64_t t_actual = esp_timer_get_time();
 
-  //Muestreo periódico no bloqueante
+  //Muestreo por segundo no bloqueante.
   if ((t_actual - ultimo_muestreo) >= 1000000 || ultimo_muestreo == 0) {
     float rs = obtener_rs_actual(config);
     if (r0_calibrada <= 0) r0_calibrada = 1.0;
