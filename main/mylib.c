@@ -5,12 +5,10 @@
 #include "driver/gpio.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_timer.h"
-#include "esp_log.h"
 #include "esp_spiffs.h"
 
 static adc_oneshot_unit_handle_t adc1_handle;
 static float r0_calibrada = -1.0;
-static const char *TAG_LIB = "PROYECTO_INTEGRADOR_CO2";
 
 static float obtener_rs_actual(variables_t config) {
     int adc_raw = 0;
@@ -28,7 +26,8 @@ static float obtener_rs_actual(variables_t config) {
 
 variables_t f_inicio(void){
   FILE *fp;
-  variables_t aux = {0};
+  variables_t config = {180, 900, 1200, 6, 25, 26}; //Valores por defecto si falla la apertura de archivo.
+  int temp_sensor = 0, temp_alarma = 0, temp_rele = 0;
 
   esp_vfs_spiffs_conf_t conf_spiffs = {
       .base_path = "/spiffs",
@@ -38,20 +37,24 @@ variables_t f_inicio(void){
   };
   esp_vfs_spiffs_register(&conf_spiffs);
 
-  if((fp = fopen("/spiffs/config.conf","rt+")) == NULL){
-    printf("No se pudo abrir el archivo");
-    return aux;
+  if((fp = fopen("/spiffs/config.conf","r")) == NULL){
+    printf("No se pudo abrir el archivo, usando valores por defecto");
   }
+  else {
+    if (fscanf(fp, " t_cal = %d", &config.t_cal) != 1 || fscanf(fp, " t_off = %d", &config.t_off) != 1 ||
+      fscanf(fp, " c_lim = %d", &config.c_lim) != 1 || fscanf(fp, " SENSOR = %d", &temp_sensor) != 1 ||
+      fscanf(fp, " ALARMA = %d", &temp_alarma) != 1 || fscanf(fp, " RELE = %d", &temp_rele) != 1 ){
 
-  if (fscanf(fp, "t_cal = %d", &aux.t_cal) != 1 || fscanf(fp, "t_off = %d", &aux.t_off) != 1 ||
-      fscanf(fp, "c_lim = %d", &aux.c_lim) != 1 || fscanf(fp, "SENSOR = %c", &aux.SENSOR) != 1 ||
-      fscanf(fp, "ALARMA = %c", &aux.ALARMA) != 1 || fscanf(fp, "RELE = %c", &aux.RELE) != 1 ) 
-    {
-        printf("Error al leer la configuracion\n");
-        aux = (variables_t){0};
+      printf("Error al leer la configuracion\n");
+    }
+    else {
+      config.SENSOR = (char)temp_sensor;
+      config.ALARMA = (char)temp_alarma;
+      config.RELE   = (char)temp_rele;
     }
 
-  fclose(fp);
+    fclose(fp);
+  }
 
   gpio_reset_pin((gpio_num_t)config.ALARMA);
   gpio_set_direction((gpio_num_t)config.ALARMA, GPIO_MODE_OUTPUT);
@@ -71,7 +74,7 @@ variables_t f_inicio(void){
     };
   ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, (adc_channel_t)config.SENSOR, &adc_config));
 
-  return aux;
+  return config;
 } // lee el archivo de configuración y carga las variables en config.
 
 estados_t f_calentar(variables_t config){
