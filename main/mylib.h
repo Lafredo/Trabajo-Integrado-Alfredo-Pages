@@ -9,14 +9,15 @@ typedef enum {
 }estados_t;
 
 typedef struct {
-  int t_cal;     // tiempo calibracion
-  int t_off;    // tiempo off
-  int c_lim;   //limite de CO2
-  char SENSOR; //PIN ADC
-  char ALARMA; //PIN OUTPUT
+  int t_cal;     //Tiempo calibracion.
+  int t_off;    //Tiempo off.
+  int c_lim;   //Limite de CO2.
+  char SENSOR; //PIN ADC.
+  char ALARMA; //PIN OUTPUT.
+  char RELE; //PIN OUTPUT.
 }variables_t;
 
-#define RL_VALOR            1.0
+#define RL_VALOR            1.0 //Resistencia fisica en el MQ135
 #define FACTOR_AIRE_LIMPIO  3.6
 #define CURVA_A             110.47
 #define CURVA_B             -2.862
