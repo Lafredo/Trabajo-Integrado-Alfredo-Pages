@@ -19,7 +19,8 @@ static float obtener_rs_actual(variables_t config) {
 variables_t f_inicio(void) {
   // Carga directa de valores por defecto adaptados a Arduino UNO
   // t_cal = 180s, t_off = 900s, c_lim = 1200ppm, SENSOR = A0, ALARMA = D8, RELE = D9
-  variables_t config = {180, 900, 1200, A0, 8, 9};
+  // t_cal = 5s (PRUEBA), t_off = 5s (PRUEBA)
+  variables_t config = {5, 5, 1200, A0, 8, 9};
 
   // Inicialización de pines de hardware de Arduino UNO
   pinMode((uint8_t)config.ALARMA, OUTPUT);
